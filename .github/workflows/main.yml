@@ -1,17 +1,26 @@
 name: JSDoc build on GitHub repo
 
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches:
+      - 02-solution-study-case
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
           ref: 02-solution-study-case
-      
-      - name: Build
+          fetch-depth: 0
+
+      - name: Build JSDoc
         uses: andstor/jsdoc-action@v1
         with:
           source_dir: ./assets
@@ -21,8 +30,9 @@ jobs:
           template: minami
           front_page: README.md
 
-      - name: Deploy
+      - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./out
+          publish_branch: gh-pages
